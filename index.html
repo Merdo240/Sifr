@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121416">
+  <title>Sifr — صِفر</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">مساحة خاصة · جهازان</p>
+        <h1>صِفر <span class="brand-dot"></span></h1>
+      </div>
+      <button class="icon-btn" id="themeToggle" aria-label="تبديل الوضع" title="تبديل الوضع">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg>
+      </button>
+    </header>
+
+    <section class="sync-card">
+      <div class="sync-copy">
+        <span class="status-dot" id="statusDot"></span>
+        <div><strong id="connectionStatus">غير متصل</strong><p id="syncHint">اقترن بصاحبك لمشاركة السجلات</p></div>
+      </div>
+      <button class="btn btn-secondary" id="bluetoothBtn">Bluetooth</button>
+    </section>
+
+    <section class="stats-row">
+      <div class="stat-card"><span>إجمالي السجلات</span><strong id="recordCount">0</strong></div>
+      <div class="stat-card"><span>آخر مزامنة</span><strong id="lastSync">—</strong></div>
+    </section>
+
+    <section class="toolbar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+        <input id="searchInput" type="search" placeholder="ابحث في السجلات..." autocomplete="off">
+      </div>
+      <button class="btn btn-primary" id="addBtn">+ سجل</button>
+    </section>
+
+    <section class="list-heading"><h2>القائمة</h2><span id="listSubheading">السجلات المحفوظة على هذا الجهاز</span></section>
+    <section id="recordsList" class="records-list" aria-live="polite"></section>
+    <section id="emptyState" class="empty-state">
+      <div class="empty-mark">S</div>
+      <h3>القائمة ما زالت فارغة</h3>
+      <p>أضف أول سجل، وسيبقى محفوظًا على جهازك.</p>
+      <button class="btn btn-secondary" id="emptyAddBtn">إضافة أول سجل</button>
+    </section>
+
+    <footer class="bottom-actions">
+      <button class="btn btn-quiet" id="syncBtn">مزامنة الآن</button>
+      <button class="btn btn-quiet" id="backupBtn">نسخ احتياطي</button>
+      <button class="btn btn-quiet" id="settingsBtn">الإعدادات</button>
+    </footer>
+  </main>
+
+  <dialog id="recordDialog" class="dialog">
+    <form id="recordForm" method="dialog">
+      <div class="dialog-head"><div><p class="eyebrow">سجل محلي</p><h2 id="dialogTitle">إضافة سجل</h2></div><button type="button" class="icon-btn close-btn" aria-label="إغلاق">×</button></div>
+      <label>اسم الأم <span>*</span><input id="motherName" maxlength="100" required autocomplete="off" placeholder="اكتب الاسم"></label>
+      <label>اسم الشخص <span>*</span><input id="personName" maxlength="100" required autocomplete="off" placeholder="اكتب اسم الشخص"></label>
+      <label>ملاحظة <small>اختياري</small><textarea id="note" maxlength="500" rows="3" placeholder="أضف ملاحظة مختصرة"></textarea></label>
+      <p class="form-error" id="formError"></p>
+      <div class="dialog-actions"><button type="button" class="btn btn-quiet close-btn">إلغاء</button><button type="submit" class="btn btn-primary">حفظ السجل</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="bluetoothDialog" class="dialog">
+    <section>
+      <div class="dialog-head"><div><p class="eyebrow">اتصال محلي</p><h2>Bluetooth</h2></div><button type="button" class="icon-btn close-btn" aria-label="إغلاق">×</button></div>
+      <p class="muted">لازم يكون الجهازان مقترنين من إعدادات Android أولًا. اختر دور هذا الجهاز.</p>
+      <div class="device-actions"><button class="btn btn-primary" id="hostBtn">استقبال اتصال</button><button class="btn btn-secondary" id="scanBtn">عرض الأجهزة المقترنة</button></div>
+      <div id="deviceList" class="device-list"></div>
+      <p id="bluetoothMessage" class="form-error"></p>
+    </section>
+  </dialog>
+
+  <dialog id="settingsDialog" class="dialog">
+    <section>
+      <div class="dialog-head"><div><p class="eyebrow">تفضيلات</p><h2>الإعدادات</h2></div><button type="button" class="icon-btn close-btn" aria-label="إغلاق">×</button></div>
+      <label class="setting-row">المظهر<select id="themeSelect"><option value="system">حسب النظام</option><option value="dark">داكن</option><option value="light">نهاري</option></select></label>
+      <label class="setting-row">استيراد نسخة احتياطية<input id="importFile" type="file" accept="application/json,.json"></label>
+      <button class="btn btn-danger full" id="clearDataBtn">مسح جميع السجلات من هذا الجهاز</button>
+      <p class="muted small">المسح محلي فقط. سجلات الحذف لا تنتقل إلى الطرف الآخر إلا عند تنفيذ مزامنة ناجحة.</p>
+    </section>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
